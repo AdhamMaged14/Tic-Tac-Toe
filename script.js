@@ -89,14 +89,24 @@ let player2;
   currentPlayer = player1;
   gameOver = false;
 };
-
+const getWinningCombo = (board, marker) => {
+  const winConditions = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6],
+  ];
+  return winConditions.find((combo) =>
+    combo.every((i) => board[i] === marker)
+  );
+};
   return {
     playRound,
     getCurrentPlayer,
     restart,
     isGameOver,
     getWinner,
-    startGame
+    startGame,
+    getWinningCombo
   };
 })();
 const displayController = (function () {
@@ -118,6 +128,13 @@ const startButton = document.getElementById("start-btn");
             cellDiv.addEventListener('click', () => {
                 GameController.playRound(index);
                 render();
+                const winner = GameController.getWinner();
+if (winner) {
+  const combo = GameController.getWinningCombo(Gameboard.getBoard(), winner.marker);
+  combo.forEach(index => {
+    boardContainer.children[index].classList.add("winning-cell");
+  });
+}
                 updateMessage();
             });
              boardContainer.appendChild(cellDiv);
@@ -148,6 +165,7 @@ const startButton = document.getElementById("start-btn");
   const p2Name = player2Input.value.trim();
   GameController.startGame(p1Name, p2Name);
     message.style.display = "block";
+    playerSetup.style.display = "none";
 
   render();
   updateMessage();
